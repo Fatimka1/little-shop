@@ -158,7 +158,11 @@ svg g{transform-box:view-box}
 .pat i{display:block;height:100%;width:100%;background:#51cf66;border-radius:7px;transition:width .25s linear,background .4s}
 .patw.low .pat{animation:patPulse .5s ease-in-out infinite alternate}
 @keyframes patPulse{to{box-shadow:inset 0 0 0 2px #fa5252,0 0 8px #fa5252}}
-.cryg{display:none}
+.cryg,.brows{display:none}
+.grumpy .brows{display:inline}.grumpy .smile{display:none}.grumpy .frown{display:inline}
+.grumpy svg{animation:grr .25s ease-in-out infinite alternate}
+@keyframes grr{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+#till.wrongA .q{background:#ffe3e3;box-shadow:inset 0 0 0 3px #fa5252;color:#c92a2a}
 .cry .cryg{display:inline}.cry .eyes,.cry .frown,.cry .tear,.cry .smile{display:none}
 .cry svg{animation:sob .32s ease-in-out infinite alternate}
 @keyframes sob{from{transform:translateY(0)}to{transform:translateY(3px) scaleY(.98)}}
@@ -259,7 +263,7 @@ svg g{transform-box:view-box}
 </div>
 <div id="big" class="emo"></div>
 <div id="ups"><div class="card"><div class="top"><div id="coinbox2" style="display:flex;align-items:center;gap:6px;font:800 24px var(--font);color:#8a4d00"><i class="coinI"></i><b id="coinN2">0</b></div><button class="close" aria-label="Close">✕</button></div><div class="grid"></div></div></div><div id="err"></div>
-<div id="start"><button aria-label="Play">▶</button><small id="ver">v12</small></div>
+<div id="start"><button aria-label="Play">▶</button><small id="ver">v13</small></div>
 <script>
 {
 /* ================= Pictures ================= */
@@ -313,7 +317,7 @@ function face(skin,r=26,cy=58){
   return `<rect x="53" y="${cy+18}" width="14" height="14" rx="5" fill="${skin}"/><circle cx="60" cy="${cy}" r="${r}" fill="${skin}"/>
   <g class="eyes"><ellipse cx="50" cy="${cy}" rx="3.4" ry="4.2" fill="#2b1a12"/><ellipse cx="70" cy="${cy}" rx="3.4" ry="4.2" fill="#2b1a12"/><circle cx="51" cy="${cy-1.5}" r="1.2" fill="#fff"/><circle cx="71" cy="${cy-1.5}" r="1.2" fill="#fff"/></g>
   <circle cx="44" cy="${cy+9}" r="4.5" fill="#ff8fa3" opacity=".45"/><circle cx="76" cy="${cy+9}" r="4.5" fill="#ff8fa3" opacity=".45"/>
-  <path class="smile" d="M51 ${cy+11} Q60 ${cy+19} 69 ${cy+11}" stroke="#7a3b2a" stroke-width="3" fill="none" stroke-linecap="round"/><path class="frown" d="M52 ${cy+17} Q60 ${cy+10} 68 ${cy+17}" stroke="#7a3b2a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse class="tear" cx="47" cy="${cy+9}" rx="2.6" ry="4.2" fill="#74c0fc"/><g class="cryg"><path d="M45 ${cy+1} Q50 ${cy-4} 55 ${cy+1}" stroke="#2b1a12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M65 ${cy+1} Q70 ${cy-4} 75 ${cy+1}" stroke="#2b1a12" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="${cy+15}" rx="8" ry="7" fill="#7a3b2a"/><ellipse cx="60" cy="${cy+19}" rx="5" ry="2.5" fill="#ff8787"/><rect class="strm" x="46" y="${cy+2}" width="5" height="22" rx="2.5" fill="#74c0fc"/><rect class="strm" x="69" y="${cy+2}" width="5" height="22" rx="2.5" fill="#74c0fc"/><circle class="td" cx="48" cy="${cy+24}" r="3" fill="#74c0fc"/><circle class="td d2" cx="72" cy="${cy+24}" r="3" fill="#74c0fc"/><circle class="td d3" cx="49" cy="${cy+24}" r="2.4" fill="#a5d8ff"/><circle class="td d4" cx="71" cy="${cy+24}" r="2.4" fill="#a5d8ff"/></g>`;
+  <path class="smile" d="M51 ${cy+11} Q60 ${cy+19} 69 ${cy+11}" stroke="#7a3b2a" stroke-width="3" fill="none" stroke-linecap="round"/><path class="frown" d="M52 ${cy+17} Q60 ${cy+10} 68 ${cy+17}" stroke="#7a3b2a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse class="tear" cx="47" cy="${cy+9}" rx="2.6" ry="4.2" fill="#74c0fc"/><g class="brows"><path d="M43 ${cy-9} L55 ${cy-5}" stroke="#2b1a12" stroke-width="3.2" stroke-linecap="round"/><path d="M77 ${cy-9} L65 ${cy-5}" stroke="#2b1a12" stroke-width="3.2" stroke-linecap="round"/></g><g class="cryg"><path d="M45 ${cy+1} Q50 ${cy-4} 55 ${cy+1}" stroke="#2b1a12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M65 ${cy+1} Q70 ${cy-4} 75 ${cy+1}" stroke="#2b1a12" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="${cy+15}" rx="8" ry="7" fill="#7a3b2a"/><ellipse cx="60" cy="${cy+19}" rx="5" ry="2.5" fill="#ff8787"/><rect class="strm" x="46" y="${cy+2}" width="5" height="22" rx="2.5" fill="#74c0fc"/><rect class="strm" x="69" y="${cy+2}" width="5" height="22" rx="2.5" fill="#74c0fc"/><circle class="td" cx="48" cy="${cy+24}" r="3" fill="#74c0fc"/><circle class="td d2" cx="72" cy="${cy+24}" r="3" fill="#74c0fc"/><circle class="td d3" cx="49" cy="${cy+24}" r="2.4" fill="#a5d8ff"/><circle class="td d4" cx="71" cy="${cy+24}" r="2.4" fill="#a5d8ff"/></g>`;
 }
 function legs(col,shoe='#3a3a3a'){
   return `<g class="legL"><rect x="45" y="148" width="14" height="78" rx="7" fill="${col}"/><ellipse cx="50" cy="226" rx="12" ry="6.5" fill="${shoe}"/></g>
@@ -389,7 +393,7 @@ async function speak(...parts){stopVoice();const id=seq;for(const p of parts){if
 const gp=k=>({k,t:GEN[k],opt:true});
 const it=(i,please)=>({k:(level2()&&i.c?'c_':'')+i.k+(please?'_please':''),t:speech(i)+(please?', please!':'!')});
 function tone(f,d,type='sine',when=0,vol=.16){if(!ac)return;try{const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){report(e)}}
-const sfx={sob(){if(!ac)return;try{for(let k=0;k<4;k++){const t=ac.currentTime+k*.42,o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(300,t+.38);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.06,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.42)}}catch(e){report(e)}},kaching(){tone(1320,.08,'square',0,.05);tone(1760,.3,'triangle',.08)},coin(){tone(1000,.1,'triangle');tone(1500,.12,'triangle',.07)},sad(){[440,370,311].forEach((f,i)=>tone(f,.32,'sine',i*.2,.1))},ding(){tone(880,.25);tone(1320,.35,'sine',.12)},pop(){tone(520,.12,'triangle')},lift(){tone(420,.1,'triangle');tone(640,.1,'triangle',.06)},soft(){tone(300,.18,'sine',0,.08)},door(){tone(1200,.12,'sine',0,.08);tone(1500,.2,'sine',.1,.08)},yay(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.1))}};
+const sfx={grumble(){if(!ac)return;try{for(let k=0;k<9;k++){const t=ac.currentTime+k*.13,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(110+Math.random()*90,t);g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.13)}}catch(e){report(e)}},sob(){if(!ac)return;try{for(let k=0;k<4;k++){const t=ac.currentTime+k*.42,o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(300,t+.38);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.06,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.42)}}catch(e){report(e)}},kaching(){tone(1320,.08,'square',0,.05);tone(1760,.3,'triangle',.08)},coin(){tone(1000,.1,'triangle');tone(1500,.12,'triangle',.07)},sad(){[440,370,311].forEach((f,i)=>tone(f,.32,'sine',i*.2,.1))},ding(){tone(880,.25);tone(1320,.35,'sine',.12)},pop(){tone(520,.12,'triangle')},lift(){tone(420,.1,'triangle');tone(640,.1,'triangle',.06)},soft(){tone(300,.18,'sine',0,.08)},door(){tone(1200,.12,'sine',0,.08);tone(1500,.2,'sine',.1,.08)},yay(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.1))}};
 
 /* ---- Stickers + level ---- */
 let stickers=[];try{stickers=JSON.parse(localStorage.getItem('kidshop.stickers')||'[]')}catch(e){}
@@ -579,8 +583,8 @@ async function serve(d,c){
   await sleep(1000);
   c.el.classList.remove('happy','offer');
   try{await pay(c)}catch(e){report(e)}
-  try{speak(gp('bye'))}catch(e){}
-  queue.shift();leave(c).catch(report);
+  if(!c.grumpy)try{speak(gp('bye'))}catch(e){}
+  queue.shift();leave(c,!c.grumpy).catch(report);
   if(served>=PER_ROUND){await sleep(700);celebrate().catch(e=>{report(e);advance()})}
   else{await sleep(500);advance().catch(report)}
 }
@@ -639,13 +643,16 @@ function changePanel(c){return new Promise(done=>{
         setTimeout(()=>{m.style.transition='transform .5s cubic-bezier(.4,0,.2,1)';m.style.transform=`translate3d(${cb.left+cb.width*.6}px,${cb.top+cb.height*.5}px,0)`},30+k*120);setTimeout(()=>m.remove(),600+k*120)}
       await sleep(900+given*120);p.remove();done();
     }else{
-      tries++;sfx.soft();p.classList.add('hintOn');
-      c.el.classList.remove('no');void c.el.offsetWidth;c.el.classList.add('no');setTimeout(()=>c.el.classList.remove('no'),520);
-      speak(sayT(given<need?'More, please!':'Too many!'));
-      if(tries>=2)act('point',1500);
+      /* wrong change: show the right answer, customer grumbles and walks off (no coins) */
+      if(p.dataset.done)return;p.dataset.done=1;
+      c.grumpy=true;p.classList.add('hintOn','wrongA');q.textContent=need;sfx.soft();
+      c.el.classList.add('grumpy');sfx.grumble();speak(sayT(given<need?'Hmph! Not enough!':'Hmph! Too many!'));
+      const fr=c.el.getBoundingClientRect();for(let k=0;k<5;k++)setTimeout(()=>puff(fr),k*350);
+      await sleep(2400);p.remove();done();
     }
   });
 })}
+function puff(r){const h=document.createElement('div');h.className='heart emo';h.textContent=R(['💢','😤','💢','Hmph!']);if(h.textContent.length>2)h.style.cssText+='font:900 18px var(--font);color:#c92a2a';h.style.left=r.left+r.width*(.2+Math.random()*.6)+'px';h.style.top=r.top+r.height*.05+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1300)}
 async function pay(c){
   if(c.paid===c.price){
     let n=0;
@@ -653,7 +660,7 @@ async function pay(c){
   }else{
     let rr=null;await moneyPiece(c,0,c.paid,r=>rr=r);
     await sleep(300);await changePanel(c);
-    addCoins(c.price,rr||$('#reg').getBoundingClientRect());
+    if(!c.grumpy)addCoins(c.price,rr||$('#reg').getBoundingClientRect());
   }
   sold++;try{localStorage.setItem('kidshop.sold',sold)}catch(e){}
 }
