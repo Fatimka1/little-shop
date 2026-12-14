@@ -101,6 +101,10 @@ svg g{transform-box:view-box}
 .coin.note{width:84px;height:48px;margin:-24px 0 0 -42px;border-radius:8px;background:linear-gradient(135deg,#8ce99a,#40c057);box-shadow:inset 0 0 0 3px #2b8a3e,0 5px 8px rgba(0,0,0,.25);color:#fff;font:900 30px var(--font);text-shadow:0 2px 0 #2b8a3e}
 #till{position:fixed;z-index:30;background:linear-gradient(#fff8ee,#ffe8cc);border-radius:22px 22px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 10px calc(6px + env(safe-area-inset-bottom));font-family:var(--font);box-shadow:0 -4px 0 #c98a4b;animation:tillIn .3s ease-out}
 @keyframes tillIn{from{transform:translateY(40px);opacity:0}}
+.say{position:fixed;z-index:40;transform:translate(-50%,-10px);background:#fff;border-radius:16px;padding:6px 12px;font:900 18px var(--font);color:#2b8a3e;box-shadow:0 3px 0 rgba(0,0,0,.12);pointer-events:none;animation:sayIn 2.2s ease-out forwards;white-space:nowrap}
+@keyframes sayIn{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}12%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}20%{transform:translate(-50%,-10px) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+#till .ttl{display:flex;align-items:center;gap:6px;font:900 26px var(--font);color:#e8590c;text-shadow:0 2px 0 #fff;animation:ttl .7s ease-in-out infinite alternate}
+@keyframes ttl{to{transform:scale(1.08)}}
 #till .eq{display:flex;align-items:center;gap:10px;font:900 34px var(--font);color:#5a3a22}
 #till .bill{background:linear-gradient(135deg,#8ce99a,#40c057);color:#fff;border-radius:8px;padding:0 12px;text-shadow:0 2px 0 #2b8a3e;box-shadow:inset 0 0 0 3px #2b8a3e}
 #till .ci{display:flex;align-items:center;gap:4px}
@@ -263,7 +267,7 @@ svg g{transform-box:view-box}
 </div>
 <div id="big" class="emo"></div>
 <div id="ups"><div class="card"><div class="top"><div id="coinbox2" style="display:flex;align-items:center;gap:6px;font:800 24px var(--font);color:#8a4d00"><i class="coinI"></i><b id="coinN2">0</b></div><button class="close" aria-label="Close">✕</button></div><div class="grid"></div></div></div><div id="err"></div>
-<div id="start"><button aria-label="Play">▶</button><small id="ver">v13</small></div>
+<div id="start"><button aria-label="Play">▶</button><small id="ver">v14</small></div>
 <script>
 {
 /* ================= Pictures ================= */
@@ -492,7 +496,9 @@ function arrive(c){
   const b=c.el.querySelector('.bub');b.innerHTML=`<svg viewBox="0 0 100 100">${c.item.a}</svg><b>${label(c.item)}</b>`;
   b.style.setProperty('--ring',level2()&&c.item.c?RING[c.item.c]:'transparent');
   c.el.querySelector('.bagart').innerHTML=c.item.a;
-  const stg=stage();if(stg===0){c.price=RI(1,3);c.paid=c.price}else if(stg===1){c.price=RI(1,4);c.paid=5}else{c.paid=R([5,10]);c.price=RI(1,c.paid-1)}
+  const stg=stage();if(stg===0){c.price=RI(1,3);c.paid=c.price}
+  else if(Math.random()<.3){c.price=RI(1,stg===1?4:6);c.paid=c.price} /* some pay exact coins: no change */
+  else if(stg===1){c.price=RI(1,4);c.paid=5}else{c.paid=R([5,10]);c.price=RI(1,c.paid-1)}
   b.insertAdjacentHTML('beforeend',`<span class="tag"><i class="coinI"></i>${c.price}</span>`);
   c.el.classList.add('offer');act('wave',1900);
   b.insertAdjacentHTML('beforeend','<span class="patw"><span class="pf emo">😊</span><i class="pat"><i></i></i></span>');
@@ -626,13 +632,13 @@ function changePanel(c){return new Promise(done=>{
   const paid=c.paid,price=c.price,need=paid-price;let given=0,tries=0;
   const r=shelf.getBoundingClientRect(),p=document.createElement('div');p.id='till';
   Object.assign(p.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-  p.innerHTML=`<div class="eq"><span class="bill">${paid}</span>−<span class="ci"><i class="coinI"></i>${price}</span>=<b class="q">?</b></div>
+  p.innerHTML=`<div class="ttl">Give change! <i class="coinI"></i></div><div class="eq"><span class="bill">${paid}</span>−<span class="ci"><i class="coinI"></i>${price}</span>=<b class="q">?</b></div>
   <div class="dots2">${Array.from({length:paid},(_,k)=>`<i class="${k<price?'x':''}"></i>`).join('')}</div>
   <div class="row"><button class="give"><i class="coinI"></i>+1</button><div class="plate"></div><button class="ok">✓</button></div>`;
   document.body.appendChild(p);
   const plate=p.querySelector('.plate'),q=p.querySelector('.q');
   const draw=()=>{plate.innerHTML=given?Array.from({length:given},()=>'<i class="coinI"></i>').join(''):'<span class="empty">0</span>';q.textContent=given||'?'};
-  draw();speak(sayT('My change, please!'));
+  draw();speak(sayT('Give change, please!'));
   p.querySelector('.give').addEventListener('click',()=>{if(given>=12)return;given++;sfx.coin();draw();speak(sayN(given))});
   plate.addEventListener('click',()=>{if(!given)return;given--;sfx.pop();draw()});
   p.querySelector('.ok').addEventListener('click',async()=>{
@@ -652,10 +658,11 @@ function changePanel(c){return new Promise(done=>{
     }
   });
 })}
+function bubbleSay(c,t){const r=c.el.getBoundingClientRect(),h=document.createElement('div');h.className='say';h.textContent=t;h.style.left=r.left+r.width/2+'px';h.style.top=r.top+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),2200)}
 function puff(r){const h=document.createElement('div');h.className='heart emo';h.textContent=R(['💢','😤','💢','Hmph!']);if(h.textContent.length>2)h.style.cssText+='font:900 18px var(--font);color:#c92a2a';h.style.left=r.left+r.width*(.2+Math.random()*.6)+'px';h.style.top=r.top+r.height*.05+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1300)}
 async function pay(c){
   if(c.paid===c.price){
-    let n=0;
+    let n=0;if(stage()>0)bubbleSay(c,'No change! 👍');
     await Promise.all(Array.from({length:c.price},(_,i)=>moneyPiece(c,i,0,r=>{n++;speak(sayN(n));addCoins(1,r)})));
   }else{
     let rr=null;await moneyPiece(c,0,c.paid,r=>rr=r);
