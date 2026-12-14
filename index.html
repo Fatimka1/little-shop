@@ -95,6 +95,27 @@ svg g{transform-box:view-box}
 .bub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff}
 .bub svg{width:72%;aspect-ratio:1}
 .bub b{font:800 13px/1.1 var(--font);color:#5a3a22;text-align:center}
+.bub .tag{display:flex;align-items:center;gap:3px;font:900 16px var(--font);color:#8a4d00;background:#fff3bf;border-radius:10px;padding:1px 7px;margin-top:2px}
+.bub .tag .coinI{width:16px;height:16px}
+.coin.note{width:84px;height:48px;margin:-24px 0 0 -42px;border-radius:8px;background:linear-gradient(135deg,#8ce99a,#40c057);box-shadow:inset 0 0 0 3px #2b8a3e,0 5px 8px rgba(0,0,0,.25);color:#fff;font:900 30px var(--font);text-shadow:0 2px 0 #2b8a3e}
+#till{position:fixed;z-index:30;background:linear-gradient(#fff8ee,#ffe8cc);border-radius:22px 22px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 10px calc(6px + env(safe-area-inset-bottom));font-family:var(--font);box-shadow:0 -4px 0 #c98a4b;animation:tillIn .3s ease-out}
+@keyframes tillIn{from{transform:translateY(40px);opacity:0}}
+#till .eq{display:flex;align-items:center;gap:10px;font:900 34px var(--font);color:#5a3a22}
+#till .bill{background:linear-gradient(135deg,#8ce99a,#40c057);color:#fff;border-radius:8px;padding:0 12px;text-shadow:0 2px 0 #2b8a3e;box-shadow:inset 0 0 0 3px #2b8a3e}
+#till .ci{display:flex;align-items:center;gap:4px}
+#till .q{min-width:44px;text-align:center;background:#fff;border-radius:12px;padding:0 8px;color:#e8590c;box-shadow:inset 0 0 0 3px #ffc078}
+#till .dots2{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;visibility:hidden}
+#till.hintOn .dots2{visibility:visible}
+#till .dots2 i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3bf,#fcc419 45%,#e67700)}
+#till .dots2 i.x{background:#ced4da;position:relative}#till .dots2 i.x::after{content:'';position:absolute;left:-2px;right:-2px;top:9px;height:4px;background:#fa5252;transform:rotate(-40deg);border-radius:2px}
+#till .row{display:flex;align-items:center;gap:12px;width:100%;justify-content:center}
+#till button{border:0;cursor:pointer;font:900 24px var(--font);border-radius:20px;height:64px}
+#till .give{background:#ffd43b;color:#8a4d00;box-shadow:0 5px 0 #f08c00;padding:0 14px;display:flex;align-items:center;gap:6px}
+#till .give:active,#till .ok:active{transform:translateY(4px);box-shadow:none}
+#till .ok{width:72px;background:#51cf66;color:#fff;box-shadow:0 5px 0 #2f9e44;font-size:34px}
+#till .plate{flex:1;max-width:170px;min-height:64px;background:#fff;border-radius:50%/40%;box-shadow:inset 0 -5px 0 #e9ecef,0 3px 0 #dee2e6;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;padding:6px;cursor:pointer}
+#till .plate .coinI{width:22px;height:22px}#till .plate .empty{font:900 26px var(--font);color:#ced4da}
+#till.right{animation:jump .5s}
 .bub.show{transform:translateX(-50%) scale(1)}
 .kid .bub{bottom:96%}
 
@@ -221,7 +242,7 @@ svg g{transform-box:view-box}
 </div>
 <div id="big" class="emo"></div>
 <div id="ups"><div class="card"><div class="top"><div id="coinbox2" style="display:flex;align-items:center;gap:6px;font:800 24px var(--font);color:#8a4d00"><i class="coinI"></i><b id="coinN2">0</b></div><button class="close" aria-label="Close">✕</button></div><div class="grid"></div></div></div><div id="err"></div>
-<div id="start"><button aria-label="Play">▶</button><small id="ver">v9</small></div>
+<div id="start"><button aria-label="Play">▶</button><small id="ver">v10</small></div>
 <script>
 {
 /* ================= Pictures ================= */
@@ -253,9 +274,10 @@ const STICKERS=['🌟','🌈','🦋','🌸','🎈','🐞','🌻','🍀','🐠','
 const PRAISE=['great_job','well_done','super','yay','you_did_it'];
 const PER_ROUND=5,COLOR_AFTER=3,SHELF_SIZE=8;
 /* Shop upgrades bought with coins */
-const UPS=[{k:'flowers',e:'🌷',p:5},{k:'balloons',e:'🎈',p:8},{k:'lights',e:'💡',p:12},{k:'cat',e:'🐈',p:15},{k:'gold',e:'👑',p:20},{k:'rainbow',e:'🌈',p:25}];
+const UPS=[{k:'flowers',e:'🌷',p:15},{k:'balloons',e:'🎈',p:25},{k:'lights',e:'💡',p:35},{k:'cat',e:'🐈',p:50},{k:'gold',e:'👑',p:70},{k:'rainbow',e:'🌈',p:90}];
 /* Patience (seconds) and speed: patience shrinks as the child gets faster, grows back after a sad customer */
-const PAT_START=30,PAT_MIN=12,PAT_STEP=1.5,PAT_BACK=6,SPEED_MAX=1.8,SPEED_STEP=.06;
+const PAT_START=22,PAT_MIN=8,PAT_STEP=1,PAT_BACK=4,SPEED_MAX=2.2,SPEED_STEP=.07;
+const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
 /* Recorded voice: voice/<key>.mp3. Items: milk.mp3, milk_please.mp3; colour level: c_milk.mp3, c_milk_please.mp3.
    General phrases play only once recorded (no robot voice mixed in). */
 const GEN={hello:'Hello!',welcome:'Welcome to the shop!',thank_you:'Thank you!',bye:'Bye-bye!',great_job:'Great job!',well_done:'Well done!',super:'Super!',yay:'Yay!',you_did_it:'You did it!'};
@@ -392,6 +414,11 @@ let sellerT;function act(m,ms=1200){seller.classList.remove(...MOVES);void selle
 let queue=[],ready=false,wrong=0,served=0,lastItem=null,idleT=null,started=false,drag=null,paused=false,patBase=PAT_START,speed=1;
 /* ---- Coins + upgrades ---- */
 let coins=0,owned=[];try{coins=+localStorage.getItem('kidshop.coins')||0;owned=JSON.parse(localStorage.getItem('kidshop.ups')||'[]')}catch(e){}
+let sold=0;try{sold=+localStorage.getItem('kidshop.sold')||0}catch(e){}
+/* stage 0: pay exact coins (count them); 1: pays with 5, give change; 2: pays with 5 or 10 */
+const stage=()=>sold<5?0:sold<20?1:2;
+const sayT=t=>({k:'tts:'+t,t}),sayN=n=>sayT(NUM[n]||String(n));
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const coinN=$('#coinN'),coinbox=$('#coinbox'),ups=$('#ups');
 function saveMoney(){try{localStorage.setItem('kidshop.coins',coins);localStorage.setItem('kidshop.ups',JSON.stringify(owned))}catch(e){}}
 function drawCoins(){coinN.textContent=coins;$('#coinN2').textContent=coins}
@@ -440,6 +467,8 @@ function arrive(c){
   const b=c.el.querySelector('.bub');b.innerHTML=`<svg viewBox="0 0 100 100">${c.item.a}</svg><b>${label(c.item)}</b>`;
   b.style.setProperty('--ring',level2()&&c.item.c?RING[c.item.c]:'transparent');
   c.el.querySelector('.bagart').innerHTML=c.item.a;
+  const stg=stage();if(stg===0){c.price=RI(1,3);c.paid=c.price}else if(stg===1){c.price=RI(1,4);c.paid=5}else{c.paid=R([5,10]);c.price=RI(1,c.paid-1)}
+  b.insertAdjacentHTML('beforeend',`<span class="tag"><i class="coinI"></i>${c.price}</span>`);
   c.el.classList.add('offer');act('wave',1900);
   b.insertAdjacentHTML('beforeend','<i class="pat"><i></i></i>');
   setTimeout(()=>{b.classList.add('show');sfx.pop();speak(gp('hello'),it(c.item,true));c.patMax=c.pat=patBase;ready=true;armIdle()},450);
@@ -534,24 +563,30 @@ async function serve(d,c){
   if(served>=PER_ROUND){await sleep(700);celebrate().catch(e=>{report(e);advance()})}
   else{await sleep(500);advance().catch(report)}
 }
-function pay(c){return new Promise(done=>{
+function addCoins(n,from){
+  for(let k=0;k<n;k++)setTimeout(()=>{
+    const m=document.createElement('div');m.className='mini';document.body.appendChild(m);
+    const cbx=coinbox.getBoundingClientRect();m.style.transform=`translate3d(${from.left+from.width/2}px,${from.top}px,0)`;
+    requestAnimationFrame(()=>{m.style.transition='transform .55s cubic-bezier(.4,0,.2,1)';m.style.transform=`translate3d(${cbx.left+18}px,${cbx.top+cbx.height/2}px,0)`});
+    setTimeout(()=>{m.remove();coins++;saveMoney();drawCoins();coinbox.classList.add('bump');sfx.coin();setTimeout(()=>coinbox.classList.remove('bump'),200)},560);
+  },k*180);
+}
+/* One piece of money on the counter: drag (or tap) it into the cash register */
+function moneyPiece(c,i,note,onIn){return new Promise(done=>{
   const cr=$('#counter').getBoundingClientRect(),cb=c.el.getBoundingClientRect();
-  const home={x:Math.min(cr.right-34,cb.left+10),y:cr.top-30};
-  const el=document.createElement('div');el.className='coin';el.textContent='★';document.body.appendChild(el);
+  const home={x:Math.max(cr.left+150,Math.min(cr.right-50,cb.left+10)-i*50),y:cr.top-30-(i%2)*8};
+  const el=document.createElement('div');el.className='coin'+(note?' note':'');el.textContent=note?note:'★';document.body.appendChild(el);
   const put=(x,y,sc=1)=>el.style.transform=`translate3d(${x}px,${y}px,0) scale(${sc})`;
-  put(cb.left+cb.width*.7,cb.top+cb.height*.55,.4);sfx.coin();
-  requestAnimationFrame(()=>{el.style.transition='transform .45s cubic-bezier(.3,1.5,.5,1)';put(home.x,home.y)});
+  put(cb.left+cb.width*.7,cb.top+cb.height*.55,.4);setTimeout(()=>sfx.coin(),i*120);
+  requestAnimationFrame(()=>{el.style.transition=`transform .45s cubic-bezier(.3,1.5,.5,1) ${i*.12}s`;put(home.x,home.y)});
   const reg=$('#reg');let st=null,finished=false,hintT=setInterval(()=>{if(!st){el.classList.add('hint');reg.classList.add('glow');act('point',1500)}},6000);
   const overReg=(x,y)=>{const r=reg.getBoundingClientRect(),p=60;return x>r.left-p&&x<r.right+p&&y>r.top-p&&y<r.bottom+p};
   async function collect(){
     if(finished)return;finished=true;clearInterval(hintT);el.classList.remove('hint');
     const r=reg.getBoundingClientRect();el.style.transition='transform .35s cubic-bezier(.4,0,.2,1)';put(r.left+r.width*.45,r.top+r.height*.75,.5);
     await sleep(330);reg.classList.remove('glow');reg.classList.add('open');sfx.kaching();el.remove();
-    const m=document.createElement('div');m.className='mini';document.body.appendChild(m);
-    const cbx=coinbox.getBoundingClientRect();m.style.transform=`translate3d(${r.left+r.width/2}px,${r.top}px,0)`;
-    requestAnimationFrame(()=>{m.style.transition='transform .55s cubic-bezier(.4,0,.2,1)';m.style.transform=`translate3d(${cbx.left+18}px,${cbx.top+cbx.height/2}px,0)`});
-    await sleep(560);m.remove();coins++;saveMoney();drawCoins();coinbox.classList.add('bump');sfx.coin();
-    setTimeout(()=>{coinbox.classList.remove('bump');reg.classList.remove('open')},350);
+    setTimeout(()=>reg.classList.remove('open'),400);
+    try{onIn&&onIn(r)}catch(e){report(e)}
     done();
   }
   el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}st={x:e.clientX,y:e.clientY,moved:false};el.style.transition='none';el.classList.remove('hint')});
@@ -561,6 +596,46 @@ function pay(c){return new Promise(done=>{
     else{el.style.transition='transform .35s cubic-bezier(.3,1.4,.5,1)';put(home.x,home.y);reg.classList.remove('glow')}};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 })}
+/* Give change: tap +1 coin onto the plate, tap the plate to take one back, ✓ to hand it over */
+function changePanel(c){return new Promise(done=>{
+  const paid=c.paid,price=c.price,need=paid-price;let given=0,tries=0;
+  const r=shelf.getBoundingClientRect(),p=document.createElement('div');p.id='till';
+  Object.assign(p.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  p.innerHTML=`<div class="eq"><span class="bill">${paid}</span>−<span class="ci"><i class="coinI"></i>${price}</span>=<b class="q">?</b></div>
+  <div class="dots2">${Array.from({length:paid},(_,k)=>`<i class="${k<price?'x':''}"></i>`).join('')}</div>
+  <div class="row"><button class="give"><i class="coinI"></i>+1</button><div class="plate"></div><button class="ok">✓</button></div>`;
+  document.body.appendChild(p);
+  const plate=p.querySelector('.plate'),q=p.querySelector('.q');
+  const draw=()=>{plate.innerHTML=given?Array.from({length:given},()=>'<i class="coinI"></i>').join(''):'<span class="empty">0</span>';q.textContent=given||'?'};
+  draw();speak(sayT('My change, please!'));
+  p.querySelector('.give').addEventListener('click',()=>{if(given>=12)return;given++;sfx.coin();draw();speak(sayN(given))});
+  plate.addEventListener('click',()=>{if(!given)return;given--;sfx.pop();draw()});
+  p.querySelector('.ok').addEventListener('click',async()=>{
+    if(given===need){
+      p.classList.add('right');sfx.kaching();speak(sayT(NUM[need]+'! Thank you!'));
+      const pr=plate.getBoundingClientRect(),cb=c.el.getBoundingClientRect();
+      for(let k=0;k<given;k++){const m=document.createElement('div');m.className='mini';document.body.appendChild(m);m.style.transform=`translate3d(${pr.left+pr.width/2}px,${pr.top}px,0)`;
+        setTimeout(()=>{m.style.transition='transform .5s cubic-bezier(.4,0,.2,1)';m.style.transform=`translate3d(${cb.left+cb.width*.6}px,${cb.top+cb.height*.5}px,0)`},30+k*120);setTimeout(()=>m.remove(),600+k*120)}
+      await sleep(900+given*120);p.remove();done();
+    }else{
+      tries++;sfx.soft();p.classList.add('hintOn');
+      c.el.classList.remove('no');void c.el.offsetWidth;c.el.classList.add('no');setTimeout(()=>c.el.classList.remove('no'),520);
+      speak(sayT(given<need?'More, please!':'Too many!'));
+      if(tries>=2)act('point',1500);
+    }
+  });
+})}
+async function pay(c){
+  if(c.paid===c.price){
+    let n=0;
+    await Promise.all(Array.from({length:c.price},(_,i)=>moneyPiece(c,i,0,r=>{n++;speak(sayN(n));addCoins(1,r)})));
+  }else{
+    let rr=null;await moneyPiece(c,0,c.paid,r=>rr=r);
+    await sleep(300);await changePanel(c);
+    addCoins(c.price,rr||$('#reg').getBoundingClientRect());
+  }
+  sold++;try{localStorage.setItem('kidshop.sold',sold)}catch(e){}
+}
 async function leave(c,happy=true){
   c.el.style.zIndex=4;await sleep(250);
   const dist=Math.abs(doorX()-c.x),dur=Math.max(500,dist/W*2600/speed);
