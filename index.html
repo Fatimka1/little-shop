@@ -373,7 +373,8 @@ const ctr=r=>({x:r.left+r.width/2,y:r.top+r.height/2});
 function ghostAt(g,x,y,sc=1,rot=0){const S=g._s;return `translate3d(${x-S/2}px,${y-S/2}px,0) scale(${sc}) rotate(${rot}deg)`}
 function fly(g,x,y,dur,sc=1,rot=0,ease='cubic-bezier(.3,.7,.35,1)'){
   const to=ghostAt(g,x,y,sc,rot),from=g.style.transform;g.style.transform=to;
-  try{return g.animate([{transform:from},{transform:to}],{duration:dur,easing:ease}).finished.catch(()=>{})}catch(e){return sleep(dur)}
+  let fin=null;try{fin=g.animate([{transform:from},{transform:to}],{duration:dur,easing:ease}).finished.catch(()=>{})}catch(e){}
+  return Promise.race([fin||sleep(dur),sleep(dur+60)]);
 }
 function overBag(x,y){
   const c=queue[0];if(!c||!c.el.classList.contains('offer'))return false;
