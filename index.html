@@ -295,7 +295,7 @@ function playOne(p){
 }
 function stopVoice(){seq++;try{cur&&cur.stop()}catch(e){}cur=null;try{speechSynthesis.cancel()}catch(e){}}
 async function speak(...parts){stopVoice();const id=seq;for(const p of parts){if(!p||id!==seq)return;await playOne(p)}}
-const g=k=>({k,t:GEN[k],opt:true});
+const gp=k=>({k,t:GEN[k],opt:true});
 const it=(i,please)=>({k:(level2()&&i.c?'c_':'')+i.k+(please?'_please':''),t:speech(i)+(please?', please!':'!')});
 function tone(f,d,type='sine',when=0,vol=.16){if(!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 const sfx={ding(){tone(880,.25);tone(1320,.35,'sine',.12)},pop(){tone(520,.12,'triangle')},lift(){tone(420,.1,'triangle');tone(640,.1,'triangle',.06)},soft(){tone(300,.18,'sine',0,.08)},door(){tone(1200,.12,'sine',0,.08);tone(1500,.2,'sine',.1,.08)},yay(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.1))}};
@@ -360,7 +360,7 @@ function arrive(c){
   b.style.setProperty('--ring',level2()&&c.item.c?RING[c.item.c]:'transparent');
   c.el.querySelector('.bagart').innerHTML=c.item.a;
   c.el.classList.add('offer');act('wave',1900);
-  setTimeout(()=>{b.classList.add('show');sfx.pop();speak(g('hello'),it(c.item,true));ready=true;armIdle()},450);
+  setTimeout(()=>{b.classList.add('show');sfx.pop();speak(gp('hello'),it(c.item,true));ready=true;armIdle()},450);
 }
 function armIdle(){
   clearTimeout(idleT);
@@ -434,13 +434,13 @@ async function serve(d,c){
   await fly(g,bag.left+bag.width/2,bag.top+bag.height*.15,380,.7,8);
   await fly(g,bag.left+bag.width/2,bag.top+bag.height*.45,160,.35,0,'ease-in');
   g.remove();d.t.classList.remove('lifted');
-  c.el.classList.add('filled');sfx.ding();speak(it(d.item),g('thank_you'));
+  c.el.classList.add('filled');sfx.ding();speak(it(d.item),gp('thank_you'));
   c.el.querySelector('.bub').classList.remove('show');
   act('cheer',1300);c.el.classList.add('happy');
   const fr=c.el.getBoundingClientRect();for(let i=0;i<4;i++)setTimeout(()=>heart(fr),i*160);
   served++;dots.forEach((x,i)=>x.classList.toggle('on',i<served));
   await sleep(1300);
-  c.el.classList.remove('happy','offer');speak(g('bye'));
+  c.el.classList.remove('happy','offer');speak(gp('bye'));
   queue.shift();leave(c);
   if(served>=PER_ROUND){await sleep(700);celebrate()}
   else{await sleep(500);advance()}
@@ -454,7 +454,7 @@ async function leave(c){
 }
 function heart(r){const h=document.createElement('div');h.className='heart emo';h.textContent=R(['❤️','💛','💖','✨']);h.style.left=r.left+r.width*(.15+Math.random()*.6)+'px';h.style.top=r.top+r.height*.1+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1300)}
 async function celebrate(){
-  sfx.yay();speak(g(R(PRAISE)));act('dance',3000);
+  sfx.yay();speak(gp(R(PRAISE)));act('dance',3000);
   const cols=['#ff3d6e','#ffc93c','#3ec7ff','#7be35b','#b77bff','#ff8a3d'];
   for(let i=0;i<60;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}
   const s=R(STICKERS);big.textContent=s;big.classList.add('show');
@@ -470,7 +470,7 @@ measure();fillShelf();
 $('#start button').addEventListener('click',()=>{
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();loadVoices()}catch(e){}
-  $('#start').remove();started=true;speak(g('hello'),g('welcome'));act('wave',1900);
+  $('#start').remove();started=true;speak(gp('hello'),gp('welcome'));act('wave',1900);
   setTimeout(advance,900);
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()});
