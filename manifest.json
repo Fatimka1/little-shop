@@ -1,0 +1,13 @@
+{
+  "name": "Little shop",
+  "short_name": "Shop",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ff6f91",
+  "theme_color": "#ff6f91",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
