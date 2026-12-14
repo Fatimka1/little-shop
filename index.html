@@ -205,10 +205,11 @@ const ITEMS=[
 const GREEN={k:'gapple',w:'Apple',a:E('🍏'),c:'Green'};
 const RING={White:'#ced4da',Red:'#fa5252',Yellow:'#fcc419',Brown:'#a0612b',Orange:'#ff922b',Purple:'#9c36b5',Green:'#40c057'};
 const STICKERS=['🌟','🌈','🦋','🌸','🎈','🐞','🌻','🍀','🐠','🦄','🍭','🚀'];
-const PRAISE=['Great job!','Well done!','Super!','Yay!','You did it!'];
+const PRAISE=['great_job','well_done','super','yay','you_did_it'];
 const PER_ROUND=5,COLOR_AFTER=3,SHELF_SIZE=8;
-/* Recorded voice later: 'Milk, please!':'audio/milk_please.mp3' */
-const VOICE_FILES={};
+/* Recorded voice: voice/<key>.mp3. Items: milk.mp3, milk_please.mp3; colour level: c_milk.mp3, c_milk_please.mp3.
+   General phrases play only once recorded (no robot voice mixed in). */
+const GEN={hello:'Hello!',welcome:'Welcome to the shop!',thank_you:'Thank you!',bye:'Bye-bye!',great_job:'Great job!',well_done:'Well done!',super:'Super!',yay:'Yay!',you_did_it:'You did it!'};
 
 /* ================= People ================= */
 const SKIN=['#f8d5b8','#eebc94','#d29a6c','#a8704a','#7a4b2e'];
@@ -275,17 +276,27 @@ $('#flags').innerHTML=Array.from({length:16},(_,i)=>{const x=i*25+3,y=4+14*Math.
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---- Sound ---- */
-let ac=null,voice=null,clip=null;
+let ac=null,voice=null,cur=null,seq=0;const buf={};
 function pickVoice(){const v=(speechSynthesis.getVoices()||[]).filter(x=>/^en[-_]/i.test(x.lang));voice=v.find(x=>/Samantha|Karen|Tessa|Moira|Google US English/.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(t){
-  try{
-    if(clip){clip.pause();clip=null}
-    if(VOICE_FILES[t]){clip=new Audio(VOICE_FILES[t]);clip.play().catch(()=>{});return}
-    if(!('speechSynthesis' in window))return;
-    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.8;u.pitch=1.15;speechSynthesis.speak(u);
-  }catch(e){}
+function loadVoices(){
+  const keys=[...Object.keys(GEN)];
+  [...ITEMS,GREEN].forEach(i=>{keys.push(i.k,i.k+'_please');if(i.c)keys.push('c_'+i.k,'c_'+i.k+'_please')});
+  keys.forEach(k=>fetch('voice/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)ac.decodeAudioData(b,d=>buf[k]=d,()=>{})}).catch(()=>{}));
 }
+function tts(t){return new Promise(res=>{
+  try{if(!('speechSynthesis' in window))return res();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.8;u.pitch=1.15;
+    let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,600+t.length*110);speechSynthesis.speak(u)}catch(e){res()}})}
+function playOne(p){
+  const b=buf[p.k];
+  if(b&&ac)return new Promise(res=>{const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.onended=res;cur=s;s.start()});
+  if(p.opt)return Promise.resolve();
+  return tts(p.t);
+}
+function stopVoice(){seq++;try{cur&&cur.stop()}catch(e){}cur=null;try{speechSynthesis.cancel()}catch(e){}}
+async function speak(...parts){stopVoice();const id=seq;for(const p of parts){if(!p||id!==seq)return;await playOne(p)}}
+const g=k=>({k,t:GEN[k],opt:true});
+const it=(i,please)=>({k:(level2()&&i.c?'c_':'')+i.k+(please?'_please':''),t:speech(i)+(please?', please!':'!')});
 function tone(f,d,type='sine',when=0,vol=.16){if(!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 const sfx={ding(){tone(880,.25);tone(1320,.35,'sine',.12)},pop(){tone(520,.12,'triangle')},lift(){tone(420,.1,'triangle');tone(640,.1,'triangle',.06)},soft(){tone(300,.18,'sine',0,.08)},door(){tone(1200,.12,'sine',0,.08);tone(1500,.2,'sine',.1,.08)},yay(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.1))}};
 
@@ -349,11 +360,11 @@ function arrive(c){
   b.style.setProperty('--ring',level2()&&c.item.c?RING[c.item.c]:'transparent');
   c.el.querySelector('.bagart').innerHTML=c.item.a;
   c.el.classList.add('offer');act('wave',1900);
-  setTimeout(()=>{b.classList.add('show');sfx.pop();say('Hello! '+speech(c.item)+', please!');ready=true;armIdle()},450);
+  setTimeout(()=>{b.classList.add('show');sfx.pop();speak(g('hello'),it(c.item,true));ready=true;armIdle()},450);
 }
 function armIdle(){
   clearTimeout(idleT);
-  idleT=setTimeout(()=>{const c=queue[0];if(!ready||!c||drag)return armIdle();say(speech(c.item)+', please!');tileOf(c.item)?.classList.add('hint');act('point',1600);armIdle()},8000);
+  idleT=setTimeout(()=>{const c=queue[0];if(!ready||!c||drag)return armIdle();speak(it(c.item,true));tileOf(c.item)?.classList.add('hint');act('point',1600);armIdle()},8000);
 }
 const clearHints=()=>shelf.querySelectorAll('.hint').forEach(t=>t.classList.remove('hint'));
 
@@ -400,13 +411,13 @@ function endDrag(e,cancel){
 shelf.addEventListener('pointerup',e=>endDrag(e,false));
 shelf.addEventListener('pointercancel',e=>endDrag(e,true));
 
-function tap(t,item){sfx.pop();say(speech(item));t.classList.remove('tap');void t.offsetWidth;t.classList.add('tap');setTimeout(()=>t.classList.remove('tap'),260)}
+function tap(t,item){sfx.pop();speak(it(item));t.classList.remove('tap');void t.offsetWidth;t.classList.add('tap');setTimeout(()=>t.classList.remove('tap'),260)}
 async function back(d){
   const r=d.t.querySelector('svg').getBoundingClientRect();
   await fly(d.g,ctr(r).x,ctr(r).y,380,.8,0);d.g.remove();d.t.classList.remove('lifted');
 }
 function wrongDrop(d,c){
-  sfx.soft();say(speech(d.item));
+  sfx.soft();speak(it(d.item));
   c.el.classList.remove('no');void c.el.offsetWidth;c.el.classList.add('no');setTimeout(()=>c.el.classList.remove('no'),520);
   if(++wrong>=2){tileOf(c.item)?.classList.add('hint');act('point',1600)}
   back(d);armIdle();
@@ -422,13 +433,13 @@ async function serve(d,c){
   await fly(g,bag.left+bag.width/2,bag.top+bag.height*.15,380,.7,8);
   await fly(g,bag.left+bag.width/2,bag.top+bag.height*.45,160,.35,0,'ease-in');
   g.remove();d.t.classList.remove('lifted');
-  c.el.classList.add('filled');sfx.ding();say(speech(d.item)+'! Thank you!');
+  c.el.classList.add('filled');sfx.ding();speak(it(d.item),g('thank_you'));
   c.el.querySelector('.bub').classList.remove('show');
   act('cheer',1300);c.el.classList.add('happy');
   const fr=c.el.getBoundingClientRect();for(let i=0;i<4;i++)setTimeout(()=>heart(fr),i*160);
   served++;dots.forEach((x,i)=>x.classList.toggle('on',i<served));
   await sleep(1300);
-  c.el.classList.remove('happy','offer');say('Bye-bye!');
+  c.el.classList.remove('happy','offer');speak(g('bye'));
   queue.shift();leave(c);
   if(served>=PER_ROUND){await sleep(700);celebrate()}
   else{await sleep(500);advance()}
@@ -442,7 +453,7 @@ async function leave(c){
 }
 function heart(r){const h=document.createElement('div');h.className='heart emo';h.textContent=R(['❤️','💛','💖','✨']);h.style.left=r.left+r.width*(.15+Math.random()*.6)+'px';h.style.top=r.top+r.height*.1+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1300)}
 async function celebrate(){
-  sfx.yay();say(R(PRAISE));act('dance',3000);
+  sfx.yay();speak(g(R(PRAISE)));act('dance',3000);
   const cols=['#ff3d6e','#ffc93c','#3ec7ff','#7be35b','#b77bff','#ff8a3d'];
   for(let i=0;i<60;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}
   const s=R(STICKERS);big.textContent=s;big.classList.add('show');
@@ -456,11 +467,12 @@ async function celebrate(){
 /* ---- Start ---- */
 measure();fillShelf();
 $('#start button').addEventListener('click',()=>{
-  try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  $('#start').remove();started=true;say('Hello! Welcome to the shop!');act('wave',1900);
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();loadVoices()}catch(e){}
+  $('#start').remove();started=true;speak(g('hello'),g('welcome'));act('wave',1900);
   setTimeout(advance,900);
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)try{speechSynthesis.cancel()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
