@@ -144,6 +144,7 @@ svg g{transform-box:view-box}
 #start{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(255,130,160,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #start button{width:min(42vw,30vh);aspect-ratio:1;border-radius:50%;border:0;background:#ffd43b;box-shadow:0 12px 0 #e09a00,0 0 0 16px rgba(255,255,255,.6);font-size:min(20vw,14vh);color:#fff;cursor:pointer;animation:breathe2 1.6s infinite ease-in-out;padding:0 0 0 3%}
 @keyframes breathe2{50%{transform:scale(1.08)}}
+#err{display:none;position:fixed;left:6px;right:6px;top:calc(6px + env(safe-area-inset-top));z-index:99;background:#c92a2a;color:#fff;font:12px/1.3 monospace;padding:6px;border-radius:6px;pointer-events:none;white-space:pre-wrap}
 #ver{position:fixed;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));font:700 13px var(--font);color:#fff;opacity:.8}
 @media (prefers-reduced-motion:reduce){.cloud,.lamp,#start button{animation:none}}
 </style>
@@ -176,8 +177,8 @@ svg g{transform-box:view-box}
   </div>
   <div id="shelf"></div>
 </div>
-<div id="big" class="emo"></div>
-<div id="start"><button aria-label="Play">▶</button><small id="ver">v7</small></div>
+<div id="big" class="emo"></div><div id="err"></div>
+<div id="start"><button aria-label="Play">▶</button><small id="ver">v8</small></div>
 <script>
 {
 /* ================= Pictures ================= */
@@ -275,6 +276,8 @@ const scene=$('#scene'),shelf=$('#shelf'),stk=$('#stk'),dots=[...document.queryS
 seller.innerHTML=sellerSVG();
 $('#flags').innerHTML=Array.from({length:16},(_,i)=>{const x=i*25+3,y=4+14*Math.sin(Math.PI*(x+10)/400)*0.9;return `<path d="M${x} ${y} h18 l-9 16z" fill="${['#ff6b6b','#ffd43b','#4dabf7','#51cf66','#f783ac'][i%5]}"/>`}).join('');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const errBox=$('#err');function report(e){try{errBox.textContent=String(e&&(e.stack||e.message)||e).slice(0,300);errBox.style.display='block'}catch(_){}}
+addEventListener('error',e=>report(e.error||e.message));addEventListener('unhandledrejection',e=>report(e.reason));
 
 /* ---- Sound ---- */
 let ac=null,voice=null,cur=null,seq=0;const buf={};
@@ -298,7 +301,7 @@ function stopVoice(){seq++;try{cur&&cur.stop()}catch(e){}cur=null;try{speechSynt
 async function speak(...parts){stopVoice();const id=seq;for(const p of parts){if(!p||id!==seq)return;await playOne(p)}}
 const gp=k=>({k,t:GEN[k],opt:true});
 const it=(i,please)=>({k:(level2()&&i.c?'c_':'')+i.k+(please?'_please':''),t:speech(i)+(please?', please!':'!')});
-function tone(f,d,type='sine',when=0,vol=.16){if(!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function tone(f,d,type='sine',when=0,vol=.16){if(!ac)return;try{const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){report(e)}}
 const sfx={ding(){tone(880,.25);tone(1320,.35,'sine',.12)},pop(){tone(520,.12,'triangle')},lift(){tone(420,.1,'triangle');tone(640,.1,'triangle',.06)},soft(){tone(300,.18,'sine',0,.08)},door(){tone(1200,.12,'sine',0,.08);tone(1500,.2,'sine',.1,.08)},yay(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',i*.1))}};
 
 /* ---- Stickers + level ---- */
@@ -316,6 +319,7 @@ function fillShelf(){
   shelf.innerHTML=shelfItems.map((i,n)=>`<div class="tile" data-i="${n}"><svg viewBox="0 0 100 100">${i.a}</svg><b>${label(i)}</b></div>`).join('');
 }
 const tileOf=item=>shelf.querySelector(`.tile[data-i="${shelfItems.indexOf(item)}"]`);
+const hintTile=item=>{const t=tileOf(item);if(t)t.classList.add('hint')};
 
 /* ---- Layout ---- */
 let W,H,PH,FL;
@@ -365,7 +369,7 @@ function arrive(c){
 }
 function armIdle(){
   clearTimeout(idleT);
-  idleT=setTimeout(()=>{const c=queue[0];if(!ready||!c||drag)return armIdle();speak(it(c.item,true));tileOf(c.item)?.classList.add('hint');act('point',1600);armIdle()},8000);
+  idleT=setTimeout(()=>{const c=queue[0];if(!ready||!c||drag)return armIdle();speak(it(c.item,true));hintTile(c.item);act('point',1600);armIdle()},8000);
 }
 const clearHints=()=>shelf.querySelectorAll('.hint').forEach(t=>t.classList.remove('hint'));
 
@@ -421,30 +425,34 @@ async function back(d){
 function wrongDrop(d,c){
   sfx.soft();speak(it(d.item));
   c.el.classList.remove('no');void c.el.offsetWidth;c.el.classList.add('no');setTimeout(()=>c.el.classList.remove('no'),520);
-  if(++wrong>=2){tileOf(c.item)?.classList.add('hint');act('point',1600)}
+  if(++wrong>=2){hintTile(c.item);act('point',1600)}
   back(d);armIdle();
 }
 async function serve(d,c){
   ready=false;clearTimeout(idleT);clearHints();
   const g=d.g;
-  act('take',0);await sleep(160);
-  const h=ctr(seller.querySelector('.handR').getBoundingClientRect());
-  await fly(g,h.x,h.y-6,360,.85,0);
-  act('give',0);await sleep(200);
-  const bag=c.el.querySelector('.bagw').getBoundingClientRect();
-  await fly(g,bag.left+bag.width/2,bag.top+bag.height*.15,380,.7,8);
-  await fly(g,bag.left+bag.width/2,bag.top+bag.height*.45,160,.35,0,'ease-in');
-  g.remove();d.t.classList.remove('lifted');
-  c.el.classList.add('filled');sfx.ding();speak(it(d.item),gp('thank_you'));
-  c.el.querySelector('.bub').classList.remove('show');
-  act('cheer',1300);c.el.classList.add('happy');
-  const fr=c.el.getBoundingClientRect();for(let i=0;i<4;i++)setTimeout(()=>heart(fr),i*160);
+  try{
+    act('take',0);await sleep(160);
+    const h=ctr(seller.querySelector('.handR').getBoundingClientRect());
+    await fly(g,h.x,h.y-6,360,.85,0);
+    act('give',0);await sleep(200);
+    const bag=c.el.querySelector('.bagw').getBoundingClientRect();
+    await fly(g,bag.left+bag.width/2,bag.top+bag.height*.15,380,.7,8);
+    await fly(g,bag.left+bag.width/2,bag.top+bag.height*.45,160,.35,0,'ease-in');
+  }catch(e){report(e)}
+  try{g.remove()}catch(e){}d.t.classList.remove('lifted');
+  try{
+    c.el.classList.add('filled');sfx.ding();speak(it(d.item),gp('thank_you'));
+    c.el.querySelector('.bub').classList.remove('show');
+    act('cheer',1300);c.el.classList.add('happy');
+    const fr=c.el.getBoundingClientRect();for(let i=0;i<4;i++)setTimeout(()=>heart(fr),i*160);
+  }catch(e){report(e)}
   served++;dots.forEach((x,i)=>x.classList.toggle('on',i<served));
   await sleep(1300);
-  c.el.classList.remove('happy','offer');speak(gp('bye'));
-  queue.shift();leave(c);
-  if(served>=PER_ROUND){await sleep(700);celebrate()}
-  else{await sleep(500);advance()}
+  c.el.classList.remove('happy','offer');try{speak(gp('bye'))}catch(e){}
+  queue.shift();leave(c).catch(report);
+  if(served>=PER_ROUND){await sleep(700);celebrate().catch(e=>{report(e);advance()})}
+  else{await sleep(500);advance().catch(report)}
 }
 async function leave(c){
   c.el.style.zIndex=4;await sleep(250);
