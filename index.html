@@ -96,8 +96,8 @@ svg g{transform-box:view-box}
 .bub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff}
 .bub svg{width:72%;aspect-ratio:1}
 .bub b{font:800 13px/1.1 var(--font);color:#5a3a22;text-align:center}
-.bub .tag{display:flex;align-items:center;gap:3px;font:900 16px var(--font);color:#8a4d00;background:#fff3bf;border-radius:10px;padding:1px 7px;margin-top:2px}
-.bub .tag .coinI{width:16px;height:16px}
+.bub .tag{display:flex;align-items:center;gap:3px;font:900 16px var(--font);color:#2b8a3e;background:#ebfbee;border-radius:10px;padding:1px 7px;margin-top:2px}
+.bub .tag .coinI{width:22px;height:14px}
 .coin.note{width:84px;height:48px;margin:-24px 0 0 -42px;border-radius:8px;background:linear-gradient(135deg,#8ce99a,#40c057);box-shadow:inset 0 0 0 3px #2b8a3e,0 5px 8px rgba(0,0,0,.25);color:#fff;font:900 30px var(--font);text-shadow:0 2px 0 #2b8a3e}
 #till{position:fixed;z-index:30;background:linear-gradient(#fff8ee,#ffe8cc);border-radius:22px 22px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 10px calc(6px + env(safe-area-inset-bottom));font-family:var(--font);box-shadow:0 -4px 0 #c98a4b;animation:tillIn .3s ease-out}
 @keyframes tillIn{from{transform:translateY(40px);opacity:0}}
@@ -111,15 +111,15 @@ svg g{transform-box:view-box}
 #till .q{min-width:44px;text-align:center;background:#fff;border-radius:12px;padding:0 8px;color:#e8590c;box-shadow:inset 0 0 0 3px #ffc078}
 #till .dots2{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;visibility:hidden}
 #till.hintOn .dots2{visibility:visible}
-#till .dots2 i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3bf,#fcc419 45%,#e67700)}
+#till .dots2 i{width:30px;height:18px;border-radius:3px;background:linear-gradient(135deg,#8ce99a,#40c057);box-shadow:inset 0 0 0 2px #2b8a3e}
 #till .dots2 i.x{background:#ced4da;position:relative}#till .dots2 i.x::after{content:'';position:absolute;left:-2px;right:-2px;top:9px;height:4px;background:#fa5252;transform:rotate(-40deg);border-radius:2px}
 #till .row{display:flex;align-items:center;gap:12px;width:100%;justify-content:center}
 #till button{border:0;cursor:pointer;font:900 24px var(--font);border-radius:20px;height:64px}
-#till .give{background:#ffd43b;color:#8a4d00;box-shadow:0 5px 0 #f08c00;padding:0 14px;display:flex;align-items:center;gap:6px}
+#till .give{background:#d3f9d8;color:#2b8a3e;box-shadow:0 5px 0 #8ce99a;padding:0 14px;display:flex;align-items:center;gap:6px}
 #till .give:active,#till .ok:active{transform:translateY(4px);box-shadow:none}
 #till .ok{width:72px;background:#51cf66;color:#fff;box-shadow:0 5px 0 #2f9e44;font-size:34px}
 #till .plate{flex:1;max-width:170px;min-height:64px;background:#fff;border-radius:50%/40%;box-shadow:inset 0 -5px 0 #e9ecef,0 3px 0 #dee2e6;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;padding:6px;cursor:pointer}
-#till .plate .coinI{width:22px;height:22px}#till .plate .empty{font:900 26px var(--font);color:#ced4da}
+#till .plate .coinI{width:28px;height:17px}#till .plate .empty{font:900 26px var(--font);color:#ced4da}
 #till.right{animation:jump .5s}
 .bub.show{transform:translateX(-50%) scale(1)}
 .kid .bub{bottom:96%}
@@ -145,15 +145,15 @@ svg g{transform-box:view-box}
 #stk{display:flex;flex-wrap:wrap;gap:2px;font-size:20px;max-width:60vw;margin-top:6px}
 #lhud{display:flex;flex-direction:column}
 #money{display:flex;align-items:center;gap:8px}
-#coinbox{display:flex;align-items:center;gap:6px;background:#fff;border-radius:22px;padding:4px 12px 4px 5px;box-shadow:0 3px 0 rgba(0,0,0,.12);font:800 20px var(--font);color:#8a4d00;transition:transform .2s}
+#coinbox{display:flex;align-items:center;gap:6px;background:#fff;border-radius:22px;padding:4px 12px 4px 5px;box-shadow:0 3px 0 rgba(0,0,0,.12);font:800 20px var(--font);color:#2b8a3e;transition:transform .2s}
 #coinbox.bump{transform:scale(1.25)}
-.coinI{display:inline-block;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3bf,#fcc419 45%,#e67700);box-shadow:inset 0 0 0 2px #f59f00}
+.coinI{display:inline-block;width:30px;height:18px;border-radius:3px;background:linear-gradient(135deg,#8ce99a,#40c057);box-shadow:inset 0 0 0 2px #2b8a3e;position:relative}.coinI::after{content:'';position:absolute;left:50%;top:50%;width:40%;height:56%;transform:translate(-50%,-50%);border-radius:50%;background:#b2f2bb;box-shadow:inset 0 0 0 1.5px #2b8a3e}
 #shopBtn{pointer-events:auto;width:46px;height:46px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:24px;cursor:pointer;padding:0}
 .coin{position:fixed;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;z-index:35;touch-action:none;cursor:grab;will-change:transform;
  background:radial-gradient(circle at 35% 30%,#fff3bf,#fcc419 45%,#e67700);box-shadow:inset 0 0 0 4px #f59f00,0 5px 8px rgba(0,0,0,.25);display:grid;place-items:center;color:#d9480f;font:900 26px var(--font)}
 .coin.hint{animation:cglow .6s ease-in-out infinite alternate}
-@keyframes cglow{to{box-shadow:inset 0 0 0 4px #f59f00,0 0 0 10px rgba(255,212,59,.7)}}
-.mini{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:45;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3bf,#fcc419 45%,#e67700)}
+@keyframes cglow{to{box-shadow:inset 0 0 0 3px #2b8a3e,0 0 0 10px rgba(255,212,59,.8)}}
+.mini{position:fixed;left:0;top:0;width:32px;height:20px;margin:-10px 0 0 -16px;z-index:45;pointer-events:none;border-radius:3px;background:linear-gradient(135deg,#8ce99a,#40c057);box-shadow:inset 0 0 0 2px #2b8a3e}
 .reg{transition:filter .3s}.reg.glow{filter:drop-shadow(0 0 8px #ffd43b) drop-shadow(0 0 4px #ffd43b)}
 #drawer{transition:transform .25s}.reg.open #drawer{transform:translateY(9px)}
 .patw{display:flex;align-items:center;gap:4px;width:100%;margin-top:4px}
@@ -200,7 +200,7 @@ svg g{transform-box:view-box}
 #ups .it{border:0;border-radius:18px;background:#fff;box-shadow:0 4px 0 #e3c9a8;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font:800 17px var(--font);color:#8a4d00}
 #ups .it .e{font-size:40px;line-height:1}
 #ups .it .pr{display:flex;align-items:center;gap:4px}
-#ups .it .pr .coinI{width:18px;height:18px}
+#ups .it .pr .coinI{width:22px;height:14px}
 #ups .it.own{background:#d3f9d8;box-shadow:0 4px 0 #8ce99a;color:#2b8a3e}
 #ups .it.no{animation:shake .45s}
 #ups .it.got{animation:jump .5s}
@@ -267,7 +267,7 @@ svg g{transform-box:view-box}
 </div>
 <div id="big" class="emo"></div>
 <div id="ups"><div class="card"><div class="top"><div id="coinbox2" style="display:flex;align-items:center;gap:6px;font:800 24px var(--font);color:#8a4d00"><i class="coinI"></i><b id="coinN2">0</b></div><button class="close" aria-label="Close">✕</button></div><div class="grid"></div></div></div><div id="err"></div>
-<div id="start"><button aria-label="Play">▶</button><small id="ver">v14</small></div>
+<div id="start"><button aria-label="Play">▶</button><small id="ver">v15</small></div>
 <script>
 {
 /* ================= Pictures ================= */
@@ -606,7 +606,7 @@ function addCoins(n,from){
 function moneyPiece(c,i,note,onIn){return new Promise(done=>{
   const cr=$('#counter').getBoundingClientRect(),cb=c.el.getBoundingClientRect();
   const home={x:Math.max(cr.left+150,Math.min(cr.right-50,cb.left+10)-i*50),y:cr.top-30-(i%2)*8};
-  const el=document.createElement('div');el.className='coin'+(note?' note':'');el.textContent=note?note:'★';document.body.appendChild(el);
+  const el=document.createElement('div');el.className='coin note';el.textContent=note||1;document.body.appendChild(el);
   const put=(x,y,sc=1)=>el.style.transform=`translate3d(${x}px,${y}px,0) scale(${sc})`;
   put(cb.left+cb.width*.7,cb.top+cb.height*.55,.4);setTimeout(()=>sfx.coin(),i*120);
   requestAnimationFrame(()=>{el.style.transition=`transform .45s cubic-bezier(.3,1.5,.5,1) ${i*.12}s`;put(home.x,home.y)});
