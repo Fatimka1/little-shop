@@ -267,7 +267,7 @@ svg g{transform-box:view-box}
 </div>
 <div id="big" class="emo"></div>
 <div id="ups"><div class="card"><div class="top"><div id="coinbox2" style="display:flex;align-items:center;gap:6px;font:800 24px var(--font);color:#8a4d00"><i class="coinI"></i><b id="coinN2">0</b></div><button class="close" aria-label="Close">✕</button></div><div class="grid"></div></div></div><div id="err"></div>
-<div id="start"><button aria-label="Play">▶</button><small id="ver">v15</small></div>
+<div id="start"><button aria-label="Play">▶</button><small id="ver">v16</small></div>
 <script>
 {
 /* ================= Pictures ================= */
@@ -471,7 +471,7 @@ async function sadLeave(c){
   c.el.classList.remove('offer');c.el.classList.add('sad','cry');c.el.querySelector('.bub').classList.remove('show');
   sfx.sob();speak(sayT('Waaah! Waaah!'));
   const tears=setInterval(()=>{try{const r=c.el.getBoundingClientRect();for(const side of [-1,1]){const d=document.createElement('div');d.className='drop emo';d.textContent='💧';d.style.left=r.left+r.width*(.5+side*.14)+'px';d.style.top=r.top+r.height*.18+'px';d.style.setProperty('--dx',side*(20+Math.random()*30)+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}}catch(e){}},220);
-  await sleep(2300);sfx.sob();
+  await sleep(500);setTimeout(()=>sfx.sob(),900);
   queue.shift();c.fast=2.6;leave(c,false).then(()=>clearInterval(tears),e=>{clearInterval(tears);report(e)});
   await sleep(700);advance().catch(report);
 }
@@ -651,10 +651,12 @@ function changePanel(c){return new Promise(done=>{
     }else{
       /* wrong change: show the right answer, customer grumbles and walks off (no coins) */
       if(p.dataset.done)return;p.dataset.done=1;
-      c.grumpy=true;p.classList.add('hintOn','wrongA');q.textContent=need;sfx.soft();
+      c.grumpy=true;c.fast=1.6;p.classList.add('hintOn','wrongA');q.textContent=need;sfx.soft();
       c.el.classList.add('grumpy');sfx.grumble();speak(sayT(given<need?'Hmph! Not enough!':'Hmph! Too many!'));
-      const fr=c.el.getBoundingClientRect();for(let k=0;k<5;k++)setTimeout(()=>puff(fr),k*350);
-      await sleep(2400);p.remove();done();
+      /* grumbles on the way out: puffs follow the walking customer */
+      for(let k=0;k<8;k++)setTimeout(()=>{if(document.body.contains(c.el))puff(c.el.getBoundingClientRect())},k*300);
+      setTimeout(()=>sfx.grumble(),1300);
+      setTimeout(()=>p.remove(),2200);await sleep(500);done();
     }
   });
 })}
